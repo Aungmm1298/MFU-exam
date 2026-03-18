@@ -1,0 +1,90 @@
+/* Import custom MSS fonts */
+@font-face {
+  font-family: 'MSS';
+  src: url('/assets/fonts/mss_100.otf') format('opentype');
+  font-weight: 100;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'MSS';
+  src: url('/assets/fonts/mss_300.otf') format('opentype');
+  font-weight: 300;
+  font-style: normal;
+}
+
+/* Apply MSS font globally */
+* {
+  font-family: 'MSS', sans-serif;
+}
+
+/* Titles and headings use MSS 300 */
+h1, h2, h3, h4, h5, h6, .font-bold, .font-semibold {
+  font-weight: 300;
+}
+
+/* Body text uses MSS 100 */
+body, p, span, div, button, input, textarea, select {
+  font-weight: 100;
+}
+
+.warning-active {
+  border-color: rgb(248 113 113) !important;
+  box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.35);
+  animation: pulse-warning 0.5s ease-in-out;
+}
+
+@keyframes pulse-warning {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+
+.exam-terminated {
+  filter: grayscale(0.8);
+}
+
+#camera-widget {
+  transition: all 0.3s ease;
+}
+
+#camera-widget.minimized {
+  height: auto;
+}
+
+/* Boundary restricted exam area */
+.exam-boundary {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90%;
+  max-width: 900px;
+  height: 85vh;
+  background: white;
+  border: 3px solid #4F46E5;
+  border-radius: 16px;
+  box-shadow: 0 0 50px rgba(79, 70, 229, 0.3);
+  overflow: hidden;
+  z-index: 9999;
+}
+
+.boundary-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 9998;
+  pointer-events: auto;
+  cursor: not-allowed;
+}
+
+.question-navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  border-top: 2px solid #E5E7EB;
+}
+

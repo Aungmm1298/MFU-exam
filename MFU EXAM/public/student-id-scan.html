@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan ID Card - MFU Exam System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        @font-face {
+            font-family: 'MSS';
+            src: url('/assets/fonts/mss_100.otf') format('opentype');
+            font-weight: 100;
+        }
+        @font-face {
+            font-family: 'MSS';
+            src: url('/assets/fonts/mss_300.otf') format('opentype');
+            font-weight: 300;
+        }
+        * { font-family: 'MSS', sans-serif; }
+        h1, h2, h3, h4, h5, h6, .font-bold { font-weight: 300; }
+
+        .scan-frame {
+            width: 75%;
+            height: 50%;
+            border: 2.5px dashed rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            animation: pulse 2s ease-in-out infinite;
+            position: absolute;
+            top: 25%;
+            left: 12.5%;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                border-color: rgba(255, 255, 255, 0.9);
+                transform: scale(1);
+            }
+            50% {
+                border-color: #9B4030;
+                transform: scale(1.01);
+            }
+        }
+
+        #camera {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body style="background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 10px;">
+    <div class="w-full max-w-2xl">
+        <div class="bg-white rounded-2xl shadow-2xl p-8">
+            <!-- Logo and Title -->
+            <div class="text-center mb-6">
+                <img src="/assets/images/dce.png" alt="MFU Logo" class="mx-auto h-16 w-auto mb-4">
+                <h1 class="text-3xl font-bold mb-2" style="color: #9B4030;">Scan Student ID Card</h1>
+                <p class="text-slate-600">Please scan your student identity card before starting the exam</p>
+                <div id="verification-info" class="mt-3 p-3 bg-blue-50 rounded-lg border border-blue-200" style="display: none;">
+                    <p class="text-sm text-blue-900 flex items-center justify-center gap-2">
+                        <i class="ti ti-shield-check"></i>
+                        <span>Verification Mode | Expected ID: <strong id="expected-id-display"></strong></span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Camera Container -->
+            <div id="camera-section" class="mb-6 flex justify-center">
+                <div class="relative rounded-xl overflow-hidden bg-slate-100 border-2 border-slate-200" style="width: 100%; max-width: 400px; aspect-ratio: 3/4;">
+                    <video id="camera" autoplay playsinline class="absolute inset-0"></video>
+                    <canvas id="canvas" style="display: none;"></canvas>
+                    
+                    <!-- Scanning Overlay -->
+                    <div class="absolute inset-0 pointer-events-none">
+                        <div class="scan-frame"></div>
+                        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2">
+                            <div id="scanning-status" class="px-6 py-2 rounded-full text-white text-sm font-semibold shadow-lg" style="background-color: #9B4030;">
+                                <i class="ti ti-scan mr-1"></i>
+                                <span id="scanning-text">Scanning...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Result Container (Hidden by default) -->
+            <div id="result-container" class="hidden mb-6">
+                <div class="bg-white border-2 rounded-xl p-6 text-center" style="border-color: #9B4030;">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center shadow-lg" style="background-color: #9B4030;">
+                        <i class="ti ti-check text-white text-3xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold mb-4" style="color: #9B4030;">Student ID Verified</h2>
+                    
+                    <div class="bg-slate-50 rounded-lg p-4 mb-6 space-y-3">
+                        <div class="flex justify-between items-center py-2 border-b border-slate-200">
+                            <span class="text-slate-600 font-semibold">Student ID:</span>
+                            <span id="result-student-id" class="font-bold" style="color: #9B4030;">-</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2">
+                            <span class="text-slate-600 font-semibold">Student Name:</span>
+                            <span id="result-student-name" class="font-bold" style="color: #9B4030;">-</span>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3">
+                        <button onclick="continueScanning()" class="flex-1 py-3 rounded-lg border-2 font-semibold transition hover:bg-slate-50" style="border-color: #9B4030; color: #9B4030;">
+                            <i class="ti ti-refresh"></i>
+                            Scan Again
+                        </button>
+                        <button onclick="continueToDashboard()" class="flex-1 py-3 rounded-lg text-white font-semibold shadow-lg transition hover:opacity-90" style="background-color: #9B4030;">
+                            <i class="ti ti-arrow-right"></i>
+                            Continue
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manual Entry Option -->
+            <div class="text-center">
+                <button onclick="skipScan()" class="text-slate-400 hover:text-slate-600 text-xs font-semibold transition">
+                    <i class="ti ti-alert-triangle"></i>
+                    Skip ID Verification (Not Recommended - Will Be Logged)
+                </button>
+            </div>
+
+            <!-- Info Box -->
+            <div class="mt-6 p-4 bg-slate-50 rounded-lg border border-slate-200">
+                <p class="text-sm text-slate-600 flex items-start gap-2 mb-2">
+                    <i class="ti ti-info-circle mt-0.5" style="color: #9B4030;"></i>
+                    <span><strong>Security Verification:</strong> Your scanned ID must match your login credentials. Position your ID card within the frame for automatic detection.</span>
+                </p>
+                <p class="text-xs text-slate-500 mt-2 pl-6">
+                    ✓ Ensures exam integrity<br>
+                    ✓ Prevents impersonation<br>
+                    ✓ Authenticates your identity
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="student-id-scan.js"></script>
+</body>
+</html>

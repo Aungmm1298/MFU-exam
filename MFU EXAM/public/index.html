@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MFU Exam System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
+    <style>
+      @font-face {
+        font-family: 'MSS';
+        src: url('/assets/fonts/mss_100.otf') format('opentype');
+        font-weight: 100;
+      }
+      @font-face {
+        font-family: 'MSS';
+        src: url('/assets/fonts/mss_300.otf') format('opentype');
+        font-weight: 300;
+      }
+      * { font-family: 'MSS', sans-serif; }
+      h1, h2, h3, h4, h5, h6, .font-bold { font-weight: 300; }
+    </style>
+  </head>
+  <body class="min-h-screen flex items-center justify-center" style="background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);">
+    <div class="w-full max-w-4xl px-4">
+      <!-- Logo and Title -->
+      <div class="text-center mb-12">
+        <img src="/assets/images/dce.png" alt="MFU Logo" class="mx-auto h-32 w-auto mb-6">
+        <h1 class="text-5xl font-bold mb-3" style="color: #9B4030;">DCE Exam System</h1>
+        <p class="text-xl text-slate-600">Online Proctored Assessment Platform</p>
+      </div>
+
+      <!-- Login Options -->
+      <div class="grid md:grid-cols-2 gap-6">
+        <!-- Student Login Card -->
+        <a href="/student-login.html" class="block">
+          <div class="bg-white rounded-2xl shadow-lg p-8 hover:shadow-2xl transition transform hover:-translate-y-1 cursor-pointer">
+            <div class="text-center">
+              <div class="w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center" style="background-color: rgba(155, 64, 48, 0.1);">
+                <i class="ti ti-user text-4xl" style="color: #9B4030;"></i>
+              </div>
+              <h2 class="text-2xl font-bold mb-3" style="color: #9B4030;">Student Login</h2>
+              <p class="text-slate-600 mb-6">Access your exams and view results</p>
+              <div class="flex items-center justify-center gap-2 text-sm font-semibold" style="color: #9B4030;">
+                <span>Continue as Student</span>
+                <i class="ti ti-arrow-right"></i>
+              </div>
+            </div>
+          </div>
+        </a>
+
+        <!-- Lecturer Login Card -->
+        <a href="/lecturer-login.html" class="block">
+          <div class="bg-white rounded-2xl shadow-lg p-8 hover:shadow-2xl transition transform hover:-translate-y-1 cursor-pointer">
+            <div class="text-center">
+              <div class="w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center" style="background-color: rgba(155, 64, 48, 0.1);">
+                <i class="ti ti-school text-4xl" style="color: #9B4030;"></i>
+              </div>
+              <h2 class="text-2xl font-bold mb-3" style="color: #9B4030;">Lecturer Login</h2>
+              <p class="text-slate-600 mb-6">Manage exams</p>
+              <div class="flex items-center justify-center gap-2 text-sm font-semibold" style="color: #9B4030;">
+                <span>Continue as Lectuerer</span>
+                <i class="ti ti-arrow-right"></i>
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+  </body>
+</html>

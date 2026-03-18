@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Monitoring - MFU Exam System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
+    <style>
+        @font-face {
+            font-family: 'MSS';
+            src: url('/assets/fonts/mss_100.otf') format('opentype');
+            font-weight: 100;
+        }
+        @font-face {
+            font-family: 'MSS';
+            src: url('/assets/fonts/mss_300.otf') format('opentype');
+            font-weight: 300;
+        }
+        * { font-family: 'MSS', sans-serif; }
+        h1, h2, h3, h4, h5, h6, .font-bold { font-weight: 300; }
+        
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+            padding: 1rem;
+        }
+        
+        .student-video-container {
+            position: relative;
+            background: #1e293b;
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 4/3;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+        
+        .student-video-container canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .student-video-container.stale-stream::after {
+            content: 'Reconnecting…';
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(15, 23, 42, 0.75);
+            color: #ffffff;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            z-index: 4;
+        }
+        
+        .student-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            padding: 0.75rem;
+            color: white;
+        }
+        
+        .audio-indicator {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: rgba(0,0,0,0.7);
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            transition: transform 0.2s ease;
+        }
+        
+        .status-badge {
+            position: absolute;
+            top: 0.5rem;
+            left: 0.5rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .status-online {
+            background: #10b981;
+            color: white;
+        }
+        
+        .mute-btn {
+            position: absolute;
+            bottom: 0.75rem;
+            right: 0.75rem;
+            background: rgba(0,0,0,0.72);
+            color: white;
+            padding: 0.35rem 0.6rem;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            z-index: 3;
+        }
+        
+        .mute-btn:hover {
+            background: rgba(155,64,48,0.95);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="min-h-screen" style="background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);">
+    <!-- Header -->
+    <div class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <img src="/assets/images/dce.png" alt="MFU Logo" class="h-12 w-auto">
+                    <div>
+                        <h1 class="text-xl font-bold" style="color: #9B4030;">Student Monitoring</h1>
+                        <p class="text-sm text-slate-600">Real-time Exam Supervision</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-left">
+                        <p class="text-sm font-semibold text-slate-800">Course Room</p>
+                        <p class="text-xs text-slate-500" id="course-label">Select a course</p>
+                    </div>
+                    <div class="flex items-center gap-2 px-4 py-2 bg-green-100 text-green-700 rounded-lg">
+                        <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                        <span class="text-sm font-semibold">Live</span>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-semibold text-slate-800">Active Students: <span id="student-count">0</span></p>
+                        <p class="text-xs text-slate-500">Monitoring Session</p>
+                    </div>
+                    <button onclick="window.location.href='/lecturer-dashboard.html'" class="px-4 py-2 rounded-lg border-2 font-semibold transition flex items-center gap-2" style="border-color: #9B4030; color: #9B4030;">
+                        <i class="ti ti-arrow-left"></i>
+                        <span>Back to Dashboard</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-6">
+        <!-- Control Panel -->
+        <div class="bg-white rounded-2xl shadow-lg p-4 mb-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex items-center gap-2">
+                        <label for="course-select" class="text-sm font-semibold text-slate-600">Course:</label>
+                        <select id="course-select" class="px-3 py-2 border border-slate-300 rounded-lg text-sm min-w-[220px]">
+                            <option value="">Select a course</option>
+                        </select>
+                    </div>
+                    <button id="toggle-all-audio" class="px-4 py-2 rounded-lg font-semibold text-white transition flex items-center gap-2" style="background-color: #9B4030;">
+                        <i class="ti ti-microphone-off"></i>
+                        <span>Mute All Students</span>
+                    </button>
+                    <button id="refresh-streams" class="px-4 py-2 rounded-lg border-2 font-semibold transition flex items-center gap-2" style="border-color: #9B4030; color: #9B4030;">
+                        <i class="ti ti-refresh"></i>
+                        <span>Refresh</span>
+                    </button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label class="text-sm text-slate-600">View:</label>
+                    <select id="grid-size" class="px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                        <option value="small">Small (6 per row)</option>
+                        <option value="medium" selected>Medium (4 per row)</option>
+                        <option value="large">Large (3 per row)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Video Grid -->
+        <div id="video-grid" class="video-grid">
+            <!-- Student video streams will be dynamically added here -->
+        </div>
+
+        <!-- No Course Message -->
+        <div id="no-course-msg" class="bg-white rounded-2xl shadow-lg p-12 text-center">
+            <i class="ti ti-school text-6xl text-slate-300 mb-4"></i>
+            <h3 class="text-xl font-bold text-slate-600 mb-2">No Course Selected</h3>
+            <p class="text-slate-500">Choose a course above to join its monitoring room</p>
+        </div>
+
+        <!-- No Students Message -->
+        <div id="no-students-msg" class="hidden bg-white rounded-2xl shadow-lg p-12 text-center">
+            <i class="ti ti-users text-6xl text-slate-300 mb-4"></i>
+            <h3 class="text-xl font-bold text-slate-600 mb-2">No Students Online</h3>
+            <p class="text-slate-500">Students will appear here when they join the exam</p>
+        </div>
+    </div>
+
+    <script>
+        const socket = io();
+        const videoGrid = document.getElementById('video-grid');
+        const studentCountEl = document.getElementById('student-count');
+        const noStudentsMsg = document.getElementById('no-students-msg');
+        const noCourseMsg = document.getElementById('no-course-msg');
+        const gridSizeSelect = document.getElementById('grid-size');
+        const courseSelect = document.getElementById('course-select');
+        const courseLabel = document.getElementById('course-label');
+        
+        const activeStreams = new Map(); // Store student streams
+        const frameRenderStates = new Map();
+        const lastFrameTimestamps = new Map();
+        const audioQueues = new Map();
+        const audioProcessingStates = new Map();
+        const audioPlaybackStates = new Map();
+        let audioContext = null;
+        let audioUnlocked = false;
+        let audioUnlockNotified = false;
+        const STALE_CHECK_INTERVAL = 5000;
+        const STREAM_STALE_THRESHOLD = 10000;
+        const AUTO_REFRESH_COOLDOWN = 15000;
+        let lastAutoRefreshAt = 0;
+        let streamWatchdogInterval = null;
+        let courses = [];
+        let currentCourseId = null;
+        let lecturerProfile = null;
+
+        document.addEventListener('pointerdown', unlockAudioPlayback, { passive: true });
+        document.addEventListener('keydown', unlockAudioPlayback, { passive: true });
+
+        initializeMonitoring();
+
+        async function initializeMonitoring() {
+            await ensureLecturerSession();
+            await loadCourses();
+            setupSocketHandlers();
+            setupUiHandlers();
+            setupStreamWatchdog();
+            updateEmptyStates();
+
+            const params = new URLSearchParams(window.location.search);
+            const requestedCourseId = params.get('courseId');
+            if (requestedCourseId && courses.some(c => String(c.id) === requestedCourseId)) {
+                courseSelect.value = requestedCourseId;
+                joinCourse(requestedCourseId);
+            }
+        }
+
+        async function ensureLecturerSession() {
+            try {
+                const response = await fetch('/api/lecturer/me');
+                if (!response.ok) {
+                    throw new Error('Not authorized');
+                }
+                lecturerProfile = await response.json();
+            } catch (error) {
+                console.error('Lecturer authentication failed:', error);
+                window.location.href = '/lecturer-login.html';
+            }
+        }
+
+        async function loadCourses() {
+            try {
+                const response = await fetch('/api/lecturer/courses');
+                if (!response.ok) {
+                    throw new Error('Failed to load courses');
+                }
+                courses = await response.json();
+                populateCourseSelect();
+            } catch (error) {
+                console.error('Could not load courses:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Courses unavailable',
+                    text: 'Unable to load your courses. Please refresh.',
+                    confirmButtonColor: '#9B4030'
+                });
+            }
+        }
+
+        function populateCourseSelect() {
+            courseSelect.innerHTML = '<option value="">Select a course</option>' +
+                courses.map(course => `<option value="${course.id}">${escapeHtml(course.course_code)} - ${escapeHtml(course.course_name)}</option>`).join('');
+        }
+
+        function setupSocketHandlers() {
+            socket.on('active-students', (students = []) => {
+                console.log('Active students:', students);
+                clearStudentGrid();
+                students.forEach(student => addStudentToGrid(student));
+                updateStudentCount();
+            });
+
+            socket.on('student-joined', (data) => {
+                if (!currentCourseId) {
+                    return;
+                }
+                addStudentToGrid(data);
+                updateStudentCount();
+
+                Swal.fire({
+                    icon: 'info',
+                    title: 'Student Joined',
+                    text: `${data.studentName ?? data.studentId} joined course ${currentCourseId}`,
+                    timer: 2500,
+                    showConfirmButton: false,
+                    toast: true,
+                    position: 'top-end'
+                });
+            });
+
+            socket.on('student-video', (data) => {
+                const { socketId, stream } = data;
+                if (!socketId || !stream) {
+                    return;
+                }
+                queueFrameRender(socketId, stream);
+            });
+
+            socket.on('student-audio', (data) => {
+                const { socketId, chunk, sampleRate, channels } = data;
+                if (!socketId || !chunk) {
+                    return;
+                }
+                const chunkSize = chunk.byteLength || chunk.length || 0;
+                console.log(`Received audio from ${socketId}: ${chunkSize} bytes, type: ${typeof chunk}, constructor: ${chunk?.constructor?.name}`);
+                
+                // Convert Buffer/Uint8Array to ArrayBuffer if needed
+                let arrayBuffer;
+                if (chunk instanceof ArrayBuffer) {
+                    arrayBuffer = chunk;
+                } else if (chunk instanceof Uint8Array || chunk.constructor?.name === 'Buffer') {
+                    // Socket.IO sends ArrayBuffer as Buffer/Uint8Array
+                    arrayBuffer = chunk.buffer.slice(chunk.byteOffset, chunk.byteOffset + chunk.byteLength);
+                } else if (typeof chunk === 'string') {
+                    // Fallback to base64 decoding
+                    const binaryData = base64ToArrayBuffer(chunk);
+                    if (binaryData) {
+                        arrayBuffer = binaryData;
+                    }
+                } else if (typeof chunk === 'object' && chunk.type === 'Buffer' && Array.isArray(chunk.data)) {
+                    // Socket.IO sometimes sends Buffer as {type: 'Buffer', data: [...]}
+                    arrayBuffer = new Uint8Array(chunk.data).buffer;
+                } else {
+                    console.warn('Unknown audio chunk format:', typeof chunk, chunk?.constructor?.name);
+                    return;
+                }
+                
+                if (arrayBuffer) {
+                    handleIncomingAudioBinary(socketId, arrayBuffer, sampleRate, channels);
+                }
+            });
+
+            socket.on('student-left', (data) => {
+                removeStudentFromGrid(data.socketId);
+                updateStudentCount();
+            });
+
+            socket.on('student-audio-status', (data) => {
+                const { socketId, muted } = data;
+                const audioIndicator = document.querySelector(`#student-${socketId} .audio-indicator`);
+                if (audioIndicator) {
+                    if (muted) {
+                        audioIndicator.innerHTML = '<i class="ti ti-microphone-off"></i><span>Muted</span>';
+                        audioIndicator.style.backgroundColor = 'rgba(239, 68, 68, 0.9)';
+                        audioIndicator.style.color = 'white';
+                    } else {
+                        audioIndicator.innerHTML = '<i class="ti ti-microphone"></i><span>Live</span>';
+                        audioIndicator.style.backgroundColor = 'rgba(16, 185, 129, 0.9)';
+                        audioIndicator.style.color = 'white';
+                    }
+                }
+            });
+        }
+
+        function setupUiHandlers() {
+            courseSelect.addEventListener('change', (event) => {
+                unlockAudioPlayback();
+                joinCourse(event.target.value);
+            });
+
+            gridSizeSelect.addEventListener('change', (e) => {
+                const size = e.target.value;
+                switch (size) {
+                    case 'small':
+                        videoGrid.style.gridTemplateColumns = 'repeat(auto-fill, minmax(200px, 1fr))';
+                        break;
+                    case 'large':
+                        videoGrid.style.gridTemplateColumns = 'repeat(auto-fill, minmax(350px, 1fr))';
+                        break;
+                    default:
+                        videoGrid.style.gridTemplateColumns = 'repeat(auto-fill, minmax(280px, 1fr))';
+                }
+            });
+
+            document.getElementById('toggle-all-audio').addEventListener('click', () => {
+                unlockAudioPlayback();
+                if (!currentCourseId || activeStreams.size === 0) {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'No students to mute',
+                        timer: 2000,
+                        showConfirmButton: false,
+                        toast: true,
+                        position: 'top-end'
+                    });
+                    return;
+                }
+
+                activeStreams.forEach((student, socketId) => {
+                    socket.emit('lecturer-mute-student', { studentSocketId: socketId });
+                });
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Mute command sent',
+                    text: 'All students have been asked to mute',
+                    timer: 2000,
+                    showConfirmButton: false,
+                    toast: true,
+                    position: 'top-end'
+                });
+            });
+
+            document.getElementById('refresh-streams').addEventListener('click', () => {
+                unlockAudioPlayback();
+                if (currentCourseId) {
+                    joinCourse(currentCourseId, { force: true });
+                }
+            });
+        }
+
+        function joinCourse(courseId, options = {}) {
+            const force = options.force === true;
+            if (!courseId) {
+                currentCourseId = null;
+                courseLabel.textContent = 'Select a course';
+                clearStudentGrid();
+                updateStudentCount();
+                return;
+            }
+
+            if (!force && currentCourseId === courseId) {
+                return;
+            }
+
+            currentCourseId = courseId;
+            const course = courses.find(c => String(c.id) === String(courseId));
+            courseLabel.textContent = course ? `${course.course_code} · ${course.course_name}` : `Course ${courseId}`;
+
+            clearStudentGrid();
+            updateStudentCount();
+
+            socket.emit('lecturer-join', { courseId });
+        }
+
+        function addStudentToGrid(student) {
+            if (document.getElementById(`student-${student.socketId}`)) {
+                return; // Already exists
+            }
+
+            const displayName = student.studentName || student.studentId || 'Student';
+            const displayId = student.studentId || 'N/A';
+
+            const container = document.createElement('div');
+            container.id = `student-${student.socketId}`;
+            container.className = 'student-video-container';
+            
+            container.innerHTML = `
+                <div class="status-badge status-online">
+                    <i class="ti ti-circle-filled text-xs"></i> ONLINE
+                </div>
+                <button class="mute-btn" onclick="muteStudent('${student.socketId}')">
+                    <i class="ti ti-microphone-off"></i>
+                </button>
+                <div class="audio-indicator" style="background-color: rgba(16, 185, 129, 0.9); color: white;">
+                    <i class="ti ti-microphone"></i>
+                    <span>Live</span>
+                </div>
+                <canvas id="video-${student.socketId}" class="w-full h-full" aria-label="${escapeHtml(displayName)}"></canvas>
+                <div class="student-info">
+                    <p class="text-[10px] uppercase tracking-[0.2em] opacity-70 mb-1">Name</p>
+                    <p class="font-semibold text-sm leading-tight">${escapeHtml(displayName)}</p>
+                    <p class="text-xs opacity-80 mt-1">ID: ${escapeHtml(displayId)}</p>
+                </div>
+            `;
+            
+            videoGrid.appendChild(container);
+            const canvas = container.querySelector('canvas');
+            if (canvas) {
+                canvas.width = 640;
+                canvas.height = 480;
+            }
+            activeStreams.set(student.socketId, student);
+            lastFrameTimestamps.set(student.socketId, Date.now());
+            audioQueues.set(student.socketId, []);
+            audioProcessingStates.set(student.socketId, false);
+            audioPlaybackStates.set(student.socketId, { nextTime: 0 });
+            updateStudentCount();
+        }
+
+        function removeStudentFromGrid(socketId) {
+            const element = document.getElementById(`student-${socketId}`);
+            if (element) {
+                element.remove();
+                activeStreams.delete(socketId);
+                frameRenderStates.delete(socketId);
+                lastFrameTimestamps.delete(socketId);
+                clearAudioResources(socketId);
+            }
+            updateStudentCount();
+        }
+
+        function updateStudentCount() {
+            studentCountEl.textContent = activeStreams.size;
+            updateEmptyStates();
+        }
+
+        function muteStudent(socketId) {
+            if (!currentCourseId) {
+                return;
+            }
+            socket.emit('lecturer-mute-student', { studentSocketId: socketId });
+            
+            Swal.fire({
+                icon: 'success',
+                title: 'Mute Command Sent',
+                text: 'Student has been muted',
+                timer: 2000,
+                showConfirmButton: false,
+                toast: true,
+                position: 'top-end'
+            });
+        }
+
+        function clearStudentGrid() {
+            videoGrid.innerHTML = '';
+            activeStreams.clear();
+            frameRenderStates.clear();
+            lastFrameTimestamps.clear();
+            Array.from(audioQueues.keys()).forEach((socketId) => clearAudioResources(socketId));
+            audioQueues.clear();
+            audioProcessingStates.clear();
+            audioPlaybackStates.clear();
+        }
+
+        function updateEmptyStates() {
+            if (!currentCourseId) {
+                noCourseMsg.classList.remove('hidden');
+                noStudentsMsg.classList.add('hidden');
+                return;
+            }
+
+            noCourseMsg.classList.add('hidden');
+
+            if (activeStreams.size === 0) {
+                noStudentsMsg.classList.remove('hidden');
+            } else {
+                noStudentsMsg.classList.add('hidden');
+            }
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function queueFrameRender(socketId, frameData) {
+            if (!socketId || !frameData) {
+                return;
+            }
+
+            let state = frameRenderStates.get(socketId);
+            if (!state) {
+                state = { processing: false, latest: null };
+                frameRenderStates.set(socketId, state);
+            }
+
+            state.latest = frameData;
+
+            if (!state.processing) {
+                state.processing = true;
+                processFrameQueue(socketId, state);
+            }
+        }
+
+        async function processFrameQueue(socketId, state) {
+            while (state.latest) {
+                const frameData = state.latest;
+                state.latest = null;
+                try {
+                    const drawn = await renderFrameToCanvas(socketId, frameData);
+                    if (drawn) {
+                        updateStreamHeartbeat(socketId);
+                    }
+                } catch (error) {
+                    console.error('Render frame failed:', error);
+                    markStreamStale(socketId);
+                }
+            }
+            state.processing = false;
+        }
+
+        async function renderFrameToCanvas(socketId, frameData) {
+            const canvas = document.getElementById(`video-${socketId}`);
+            if (!canvas) {
+                return false;
+            }
+
+            const commaIndex = frameData.indexOf(',');
+            const rawData = commaIndex >= 0 ? frameData.slice(commaIndex + 1) : frameData;
+            if (!rawData) {
+                return false;
+            }
+
+            const binaryString = atob(rawData);
+            const length = binaryString.length;
+            const bytes = new Uint8Array(length);
+            for (let i = 0; i < length; i += 1) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+
+            const blob = new Blob([bytes], { type: 'image/jpeg' });
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+                return false;
+            }
+
+            const drawOnCanvas = (imageWidth, imageHeight, painter) => {
+                const targetWidth = canvas.clientWidth || canvas.width || 640;
+                const targetHeight = canvas.clientHeight || canvas.height || 480;
+
+                if (canvas.width !== targetWidth || canvas.height !== targetHeight) {
+                    canvas.width = targetWidth;
+                    canvas.height = targetHeight;
+                }
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                const scale = Math.max(canvas.width / imageWidth, canvas.height / imageHeight);
+                const drawWidth = imageWidth * scale;
+                const drawHeight = imageHeight * scale;
+                const offsetX = (canvas.width - drawWidth) / 2;
+                const offsetY = (canvas.height - drawHeight) / 2;
+
+                painter(offsetX, offsetY, drawWidth, drawHeight);
+            };
+
+            if (typeof createImageBitmap === 'function') {
+                const bitmap = await createImageBitmap(blob);
+                drawOnCanvas(bitmap.width, bitmap.height, (x, y, w, h) => {
+                    ctx.drawImage(bitmap, x, y, w, h);
+                });
+                if (typeof bitmap.close === 'function') {
+                    bitmap.close();
+                }
+                return true;
+            }
+
+            await new Promise((resolve, reject) => {
+                const objectUrl = URL.createObjectURL(blob);
+                const image = new Image();
+                image.onload = () => {
+                    drawOnCanvas(image.width, image.height, (x, y, w, h) => {
+                        ctx.drawImage(image, x, y, w, h);
+                    });
+                    URL.revokeObjectURL(objectUrl);
+                    resolve();
+                };
+                image.onerror = (error) => {
+                    URL.revokeObjectURL(objectUrl);
+                    reject(error);
+                };
+                image.src = objectUrl;
+            });
+
+            return true;
+        }
+
+        function updateStreamHeartbeat(socketId) {
+            lastFrameTimestamps.set(socketId, Date.now());
+            clearStaleState(socketId);
+        }
+
+        function markStreamStale(socketId) {
+            const container = document.getElementById(`student-${socketId}`);
+            if (container) {
+                container.classList.add('stale-stream');
+            }
+        }
+
+        function clearStaleState(socketId) {
+            const container = document.getElementById(`student-${socketId}`);
+            if (container) {
+                container.classList.remove('stale-stream');
+            }
+        }
+
+        function setupStreamWatchdog() {
+            if (streamWatchdogInterval) {
+                return;
+            }
+
+            streamWatchdogInterval = setInterval(() => {
+                if (!currentCourseId || activeStreams.size === 0) {
+                    return;
+                }
+
+                const now = Date.now();
+                let staleDetected = false;
+
+                activeStreams.forEach((_, socketId) => {
+                    const lastFrame = lastFrameTimestamps.get(socketId) ?? 0;
+                    if (now - lastFrame > STREAM_STALE_THRESHOLD) {
+                        markStreamStale(socketId);
+                        staleDetected = true;
+                    } else {
+                        clearStaleState(socketId);
+                    }
+                });
+
+                if (staleDetected) {
+                    attemptAutoRefresh(now);
+                }
+            }, STALE_CHECK_INTERVAL);
+        }
+
+        function attemptAutoRefresh(now = Date.now()) {
+            if (!currentCourseId) {
+                return;
+            }
+
+            if (now - lastAutoRefreshAt < AUTO_REFRESH_COOLDOWN) {
+                return;
+            }
+
+            lastAutoRefreshAt = now;
+
+            Swal.fire({
+                icon: 'info',
+                title: 'Refreshing streams',
+                timer: 1500,
+                showConfirmButton: false,
+                toast: true,
+                position: 'top-end'
+            });
+
+            joinCourse(currentCourseId, { force: true });
+        }
+
+        function handleIncomingAudio(socketId, base64Chunk, sampleRate = 16000, channels = 1) {
+            try {
+                const audioData = base64ToArrayBuffer(base64Chunk);
+                if (!audioData) {
+                    return;
+                }
+                enqueueAudioChunk(socketId, { buffer: audioData, sampleRate, channels });
+            } catch (error) {
+                console.error('Failed to decode audio chunk:', error);
+            }
+        }
+
+        function handleIncomingAudioBinary(socketId, arrayBuffer, sampleRate = 16000, channels = 1) {
+            if (!(arrayBuffer instanceof ArrayBuffer)) {
+                console.warn('Expected ArrayBuffer, got:', typeof arrayBuffer);
+                return;
+            }
+            console.log(`Queueing binary audio: ${arrayBuffer.byteLength} bytes`);
+
+            const audioIndicator = document.querySelector(`#student-${socketId} .audio-indicator`);
+            if (audioIndicator && !audioIndicator.dataset.pulsing) {
+                audioIndicator.dataset.pulsing = 'true';
+                audioIndicator.style.transform = 'scale(1.15)';
+                setTimeout(() => {
+                    audioIndicator.style.transform = 'scale(1)';
+                    delete audioIndicator.dataset.pulsing;
+                }, 200);
+            }
+
+            enqueueAudioChunk(socketId, { buffer: arrayBuffer, sampleRate, channels });
+        }
+
+        function enqueueAudioChunk(socketId, entry) {
+            if (!(entry?.buffer instanceof ArrayBuffer)) {
+                console.warn('Invalid audio buffer in queue:', entry);
+                return;
+            }
+
+            const queue = audioQueues.get(socketId) ?? [];
+            queue.push({
+                buffer: entry.buffer,
+                sampleRate: entry.sampleRate ?? 16000,
+                channels: entry.channels ?? 1
+            });
+            audioQueues.set(socketId, queue);
+
+            if (!audioProcessingStates.get(socketId)) {
+                processAudioQueue(socketId);
+            }
+        }
+
+        async function processAudioQueue(socketId) {
+            if (audioProcessingStates.get(socketId)) {
+                return;
+            }
+            audioProcessingStates.set(socketId, true);
+
+            const queue = audioQueues.get(socketId);
+            while (queue && queue.length > 0) {
+                const entry = queue[0];
+                if (!entry) {
+                    break;
+                }
+
+                try {
+                    const played = await playAudioEntry(socketId, entry);
+                    if (played) {
+                        queue.shift();
+                    } else {
+                        break;
+                    }
+                } catch (error) {
+                    console.error('Audio playback failed:', error);
+                    queue.shift();
+                }
+            }
+
+            audioProcessingStates.set(socketId, false);
+        }
+
+        async function playAudioEntry(socketId, entry) {
+            const context = await ensureAudioContext();
+            if (!context || context.state !== 'running') {
+                notifyAudioBlocked();
+                return false;
+            }
+
+            const { buffer, sampleRate, channels } = entry;
+            const int16 = new Int16Array(buffer);
+            const channelCount = Math.max(1, channels ?? 1);
+            if (int16.length === 0 || int16.length % channelCount !== 0) {
+                return true;
+            }
+
+            const frameCount = int16.length / channelCount;
+            const targetRate = sampleRate ?? context.sampleRate;
+            const audioBuffer = context.createBuffer(channelCount, frameCount, targetRate);
+
+            for (let channelIndex = 0; channelIndex < channelCount; channelIndex += 1) {
+                const channelData = audioBuffer.getChannelData(channelIndex);
+                for (let frame = 0; frame < frameCount; frame += 1) {
+                    const sample = int16[(frame * channelCount) + channelIndex];
+                    channelData[frame] = sample / 32768;
+                }
+            }
+
+            const state = audioPlaybackStates.get(socketId) ?? { nextTime: context.currentTime };
+            const startTime = Math.max(state.nextTime ?? 0, context.currentTime + 0.02);
+
+            const source = context.createBufferSource();
+            source.buffer = audioBuffer;
+            source.connect(context.destination);
+            source.start(startTime);
+
+            state.nextTime = startTime + audioBuffer.duration;
+            audioPlaybackStates.set(socketId, state);
+            return true;
+        }
+
+        async function ensureAudioContext() {
+            if (!audioContext) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) {
+                    console.warn('Web Audio API not supported');
+                    return null;
+                }
+                audioContext = new AudioContextClass();
+                if (typeof audioContext.addEventListener === 'function') {
+                    audioContext.addEventListener('statechange', handleAudioContextStateChange);
+                } else if ('onstatechange' in audioContext) {
+                    audioContext.onstatechange = handleAudioContextStateChange;
+                }
+            }
+
+            if (audioContext.state === 'suspended') {
+                try {
+                    await audioContext.resume();
+                } catch (error) {
+                    console.warn('Audio context resume blocked:', error);
+                }
+            }
+
+            if (audioContext.state === 'running') {
+                flushAudioQueues();
+            }
+
+            return audioContext;
+        }
+
+        function unlockAudioPlayback() {
+            audioUnlocked = true;
+            ensureAudioContext()
+                .then((context) => {
+                    if (context?.state === 'running') {
+                        flushAudioQueues();
+                    }
+                })
+                .catch(() => {
+                    // handled elsewhere
+                });
+        }
+
+        function notifyAudioBlocked() {
+            if (audioUnlockNotified) {
+                return;
+            }
+            audioUnlockNotified = true;
+
+            Swal.fire({
+                icon: 'info',
+                title: 'Enable audio playback',
+                text: 'Click anywhere on the page to allow browser audio. Once enabled, student audio will play automatically.',
+                confirmButtonColor: '#9B4030'
+            }).then(() => {
+                audioUnlockNotified = false;
+            });
+        }
+
+        function flushAudioQueues() {
+            audioQueues.forEach((queue, socketId) => {
+                if (queue && queue.length > 0 && !audioProcessingStates.get(socketId)) {
+                    processAudioQueue(socketId);
+                }
+            });
+        }
+
+        function handleAudioContextStateChange() {
+            if (audioContext && audioContext.state === 'running') {
+                flushAudioQueues();
+            }
+        }
+
+        function clearAudioResources(socketId) {
+            const queue = audioQueues.get(socketId);
+            if (queue) {
+                queue.length = 0;
+            }
+            audioQueues.delete(socketId);
+            audioProcessingStates.delete(socketId);
+            audioPlaybackStates.delete(socketId);
+        }
+
+        function base64ToArrayBuffer(base64) {
+            const binaryString = atob(base64);
+            const length = binaryString.length;
+            const bytes = new Uint8Array(length);
+            for (let i = 0; i < length; i += 1) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        window.muteStudent = muteStudent;
+    </script>
+</body>
+</html>

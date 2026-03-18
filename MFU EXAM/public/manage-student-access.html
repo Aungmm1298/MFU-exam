@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Student Access - MFU Exam System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
+    <style>
+      @font-face {
+        font-family: 'MSS';
+        src: url('/assets/fonts/mss_100.otf') format('opentype');
+        font-weight: 100;
+      }
+      @font-face {
+        font-family: 'MSS';
+        src: url('/assets/fonts/mss_300.otf') format('opentype');
+        font-weight: 300;
+      }
+      * { font-family: 'MSS', sans-serif; }
+      h1, h2, h3, h4, h5, h6, .font-bold { font-weight: 300; }
+    </style>
+</head>
+<body class="min-h-screen" style="background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);">
+    
+    <!-- Header -->
+    <header class="shadow-lg" style="background-color: #9B4030;">
+        <div class="mx-auto max-w-7xl px-8 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <a href="lecturer-dashboard.html" class="flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 px-3 py-2 rounded-lg transition">
+                        <i class="ti ti-arrow-left text-xl"></i>
+                        <span>Back to Dashboard</span>
+                    </a>
+                    <div class="h-8 w-px bg-white opacity-30"></div>
+                    <div>
+                        <h1 class="text-white text-xl font-bold">Manage Student Access</h1>
+                        <p id="course-info" class="text-white text-sm opacity-80">Loading...</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="text-right">
+                        <p id="lecturer-name" class="text-white text-sm font-medium">Loading...</p>
+                        <p class="text-white text-xs opacity-70">Lecturer</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-white bg-opacity-20 flex items-center justify-center">
+                        <i class="ti ti-user text-white text-xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="mx-auto max-w-7xl px-8 py-8">
+        
+        <!-- Step Progress Indicator -->
+        <div class="bg-white rounded-2xl shadow-lg mb-6 p-6">
+            <div class="flex items-center justify-between max-w-3xl mx-auto">
+                <!-- Step 1 -->
+                <div class="flex items-center gap-3">
+                    <div id="step1-circle" class="flex items-center justify-center w-10 h-10 rounded-full font-bold text-white" style="background-color: #9B4030;">
+                        1
+                    </div>
+                    <div>
+                        <p id="step1-label" class="font-semibold" style="color: #9B4030;">Choose Method</p>
+                        <p class="text-xs text-slate-500">Manual or CSV</p>
+                    </div>
+                </div>
+                
+                <!-- Connector -->
+                <div class="flex-1 h-1 bg-slate-200 mx-4"></div>
+                
+                <!-- Step 2 -->
+                <div class="flex items-center gap-3">
+                    <div id="step2-circle" class="flex items-center justify-center w-10 h-10 rounded-full bg-slate-200 font-bold text-slate-500">
+                        2
+                    </div>
+                    <div>
+                        <p id="step2-label" class="font-semibold text-slate-500">Enter Data</p>
+                        <p class="text-xs text-slate-500">Add students</p>
+                    </div>
+                </div>
+                
+                <!-- Connector -->
+                <div class="flex-1 h-1 bg-slate-200 mx-4"></div>
+                
+                <!-- Step 3 -->
+                <div class="flex items-center gap-3">
+                    <div id="step3-circle" class="flex items-center justify-center w-10 h-10 rounded-full bg-slate-200 font-bold text-slate-500">
+                        3
+                    </div>
+                    <div>
+                        <p id="step3-label" class="font-semibold text-slate-500">Review & Manage</p>
+                        <p class="text-xs text-slate-500">View students</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 1: Choose Method -->
+        <div id="step1-content" class="wizard-step">
+            <div class="bg-white rounded-2xl shadow-lg p-8">
+                <h2 class="text-2xl font-bold text-slate-800 mb-6">Step 1: Choose Entry Method</h2>
+                <div class="grid md:grid-cols-2 gap-6 max-w-4xl">
+                    <button id="choose-manual" class="border-2 rounded-xl p-8 hover:shadow-lg transition text-left group" style="border-color: #9B4030;">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-16 h-16 rounded-full flex items-center justify-center" style="background-color: rgba(155, 64, 48, 0.1);">
+                                <i class="ti ti-user-plus text-3xl" style="color: #9B4030;"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold" style="color: #9B4030;">Manual Entry</h3>
+                                <p class="text-sm text-slate-600">Add one student at a time</p>
+                            </div>
+                        </div>
+                        <p class="text-slate-600">Perfect for adding individual students or small groups. Enter student ID and name directly.</p>
+                    </button>
+                    
+                    <button id="choose-csv" class="border-2 rounded-xl p-8 hover:shadow-lg transition text-left group" style="border-color: #9B4030;">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-16 h-16 rounded-full flex items-center justify-center" style="background-color: rgba(155, 64, 48, 0.1);">
+                                <i class="ti ti-file-spreadsheet text-3xl" style="color: #9B4030;"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold" style="color: #9B4030;">CSV Upload</h3>
+                                <p class="text-sm text-slate-600">Import from spreadsheet</p>
+                            </div>
+                        </div>
+                        <p class="text-slate-600">Ideal for bulk imports. Upload a CSV file from Google Sheets or Excel with student data.</p>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2: Manual Entry -->
+        <div id="manual-entry-tab" class="wizard-step hidden">
+            <div class="bg-white rounded-2xl shadow-lg p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-slate-800">Step 2: Add Student Manually</h2>
+                    <button id="back-from-manual" class="text-slate-600 hover:text-slate-800 flex items-center gap-2">
+                        <i class="ti ti-arrow-left"></i>
+                        <span>Back</span>
+                    </button>
+                </div>
+                <form id="manual-student-form" class="space-y-4 max-w-2xl">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-2">Student ID</label>
+                        <input 
+                            type="text" 
+                            id="manual-student-id" 
+                            required
+                            placeholder="e.g., 6631502001"
+                            class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2" 
+                            style="border-color: #9B4030; --tw-ring-color: rgba(155, 64, 48, 0.3);"
+                        />
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-2">Student Name</label>
+                        <input 
+                            type="text" 
+                            id="manual-student-name" 
+                            required
+                            placeholder="e.g., John Doe"
+                            class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2" 
+                            style="border-color: #9B4030; --tw-ring-color: rgba(155, 64, 48, 0.3);"
+                        />
+                    </div>
+                    <button type="submit" class="rounded-lg px-6 py-3 font-semibold text-white hover:opacity-90 transition flex items-center gap-2" style="background-color: #9B4030;">
+                        <i class="ti ti-plus"></i>
+                        <span>Add Student</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Step 2: File Upload -->
+        <div id="file-upload-tab" class="wizard-step hidden">
+            <div class="bg-white rounded-2xl shadow-lg p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-slate-800">Step 2: Upload from Google Sheets (CSV)</h2>
+                    <button id="back-from-csv" class="text-slate-600 hover:text-slate-800 flex items-center gap-2">
+                        <i class="ti ti-arrow-left"></i>
+                        <span>Back</span>
+                    </button>
+                </div>
+                
+                <div class="space-y-4">
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                        <h4 class="font-semibold text-blue-900 mb-2 flex items-center gap-2">
+                            <i class="ti ti-info-circle"></i>
+                            How to Export from Google Sheets
+                        </h4>
+                        <ol class="text-sm text-blue-800 space-y-1 ml-4 list-decimal">
+                            <li>Open your Google Sheet with student data</li>
+                            <li>Click <strong>File → Download → Comma Separated Values (.csv)</strong></li>
+                            <li>Upload the downloaded CSV file below</li>
+                            <li>Select which columns contain Student ID and Name</li>
+                        </ol>
+                    </div>
+
+                    <div class="border-2 border-dashed rounded-lg p-8 text-center" style="border-color: #9B4030;">
+                        <i class="ti ti-brand-google text-6xl mb-4" style="color: #9B4030;"></i>
+                        <p class="text-slate-700 font-semibold mb-2">Upload CSV from Google Sheets</p>
+                        <p class="text-sm text-slate-500 mb-4">Only .csv files are accepted</p>
+                        <input 
+                            type="file" 
+                            id="file-input" 
+                            accept=".csv"
+                            class="hidden"
+                        />
+                        <button type="button" onclick="document.getElementById('file-input').click()" class="rounded-lg px-6 py-3 font-semibold text-white hover:opacity-90 transition" style="background-color: #9B4030;">
+                            Choose CSV File
+                        </button>
+                    </div>
+
+                    <!-- Column & Row Selection -->
+                    <div id="column-row-selection" class="hidden space-y-6">
+                        <h4 class="font-semibold text-slate-700 text-lg">Configure Data Import</h4>
+                        
+                        <!-- Preview Table -->
+                        <div class="border rounded-lg overflow-hidden">
+                            <div class="bg-slate-50 px-4 py-2 border-b">
+                                <p class="text-sm font-semibold text-slate-700">Data Preview (First 10 rows)</p>
+                            </div>
+                            <div class="overflow-x-auto max-h-96">
+                                <table id="csv-preview-table" class="min-w-full divide-y divide-slate-200">
+                                    <!-- Table will be populated dynamically -->
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Column Selection -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-2">
+                                    <i class="ti ti-id mr-1"></i>
+                                    Student ID Column
+                                </label>
+                                <select id="id-column-select" class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2" style="border-color: #9B4030; --tw-ring-color: rgba(155, 64, 48, 0.3);">
+                                    <option value="">-- Select Column --</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-2">
+                                    <i class="ti ti-user mr-1"></i>
+                                    Student Name Column
+                                </label>
+                                <select id="name-column-select" class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2" style="border-color: #9B4030; --tw-ring-color: rgba(155, 64, 48, 0.3);">
+                                    <option value="">-- Select Column --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Row Selection -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-2">
+                                    <i class="ti ti-arrow-down mr-1"></i>
+                                    Start from Row
+                                </label>
+                                <input type="number" id="start-row" min="1" value="2" class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2" style="border-color: #9B4030; --tw-ring-color: rgba(155, 64, 48, 0.3);" />
+                                <p class="text-xs text-slate-500 mt-1">Usually row 2 (skip header)</p>
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-2">
+                                    <i class="ti ti-arrow-up mr-1"></i>
+                                    End at Row (optional)
+                                </label>
+                                <input type="number" id="end-row" min="1" placeholder="Leave empty for all rows" class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2" style="border-color: #9B4030; --tw-ring-color: rgba(155, 64, 48, 0.3);" />
+                                <p class="text-xs text-slate-500 mt-1">Leave empty to import all</p>
+                            </div>
+                        </div>
+
+                        <!-- Selected Data Preview -->
+                        <div id="selected-preview" class="hidden">
+                            <h5 class="font-semibold text-slate-700 mb-3">Selected Students (First 5)</h5>
+                            <div class="overflow-x-auto border rounded-lg">
+                                <table class="min-w-full divide-y divide-slate-200">
+                                    <thead class="bg-slate-50">
+                                        <tr>
+                                            <th class="px-4 py-2 text-left text-xs font-medium uppercase text-slate-500">Student ID</th>
+                                            <th class="px-4 py-2 text-left text-xs font-medium uppercase text-slate-500">Student Name</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="selected-preview-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
+                                </table>
+                            </div>
+                            <p class="text-sm text-slate-600 mt-2">
+                                Total students to import: <strong id="total-count">0</strong>
+                            </p>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex gap-3">
+                            <button id="preview-selection" class="rounded-lg border-2 px-6 py-3 font-semibold hover:bg-opacity-10 transition" style="border-color: #9B4030; color: #9B4030; background-color: transparent;">
+                                <i class="ti ti-eye mr-2"></i>
+                                Preview Selection
+                            </button>
+                            <button id="confirm-upload" class="flex-1 rounded-lg px-6 py-3 font-semibold text-white hover:opacity-90 transition" style="background-color: #9B4030;" disabled>
+                                <i class="ti ti-check mr-2"></i>
+                                Confirm & Import Students
+                            </button>
+                            <button onclick="cancelUpload()" class="rounded-lg border border-slate-300 px-6 py-3 font-semibold text-slate-700 hover:bg-slate-50">
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: View Students -->
+        <div id="view-students-tab" class="wizard-step hidden">
+            <div class="bg-white rounded-2xl shadow-lg p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">Step 3: Review & Manage Students</h2>
+                        <p class="text-sm text-slate-600 mt-1">
+                            <span id="student-count">0</span> students enrolled in this course
+                        </p>
+                    </div>
+                    <button id="add-more-students" class="rounded-lg px-6 py-3 font-semibold text-white hover:opacity-90 transition flex items-center gap-2" style="background-color: #9B4030;">
+                        <i class="ti ti-plus"></i>
+                        <span>Add More Students</span>
+                    </button>
+                </div>
+                
+                <div class="mb-4">
+                    <input 
+                        type="text" 
+                        id="search-students" 
+                        placeholder="Search by Student ID or Name..."
+                        class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2" 
+                        style="border-color: #9B4030; --tw-ring-color: rgba(155, 64, 48, 0.3);"
+                    />
+                </div>
+                
+                <div id="students-list" class="space-y-2 max-h-[600px] overflow-y-auto">
+                    <!-- Students will be populated here -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="manage-student-access.js"></script>
+</body>
+</html>

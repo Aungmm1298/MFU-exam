@@ -1,0 +1,8 @@
+node_modules/
+.venv/
+uploads/
+.env
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/

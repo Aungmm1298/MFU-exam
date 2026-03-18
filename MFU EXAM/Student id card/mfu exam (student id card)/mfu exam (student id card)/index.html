@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan ID - MFU Exam</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="logo">
+                <svg width="56" height="56" viewBox="0 0 80 80">
+                    <circle cx="40" cy="40" r="35" fill="#C41E2A" stroke="white" stroke-width="2"/>
+                    <text x="50%" y="52%" text-anchor="middle" dominant-baseline="middle" 
+                          fill="white" font-size="24" font-weight="bold" font-family="Poppins, Arial">M2</text>
+                </svg>
+            </div>
+            
+            <h1 class="title">Scan ID</h1>
+            <p class="subtitle">Scan your student identity card before exam</p>
+            
+            <div class="camera-container">
+                <video id="camera" autoplay playsinline></video>
+                <canvas id="canvas" style="display: none;"></canvas>
+                <div class="scanning-overlay">
+                    <div class="scan-frame"></div>
+                    <div class="scanning-text" id="scanningText">Scanning...</div>
+                </div>
+            </div>
+            
+            <div class="result-container" id="resultContainer" style="display: none;">
+                <div class="result-card">
+                    <div class="success-icon">✓</div>
+                    <h2>Student ID Found</h2>
+                    <div class="result-info">
+                        <div class="info-row">
+                            <span class="label">Student ID:</span>
+                            <span class="value" id="studentId">-</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">Student Name:</span>
+                            <span class="value" id="studentName">-</span>
+                        </div>
+                    </div>
+                    <button class="btn-continue" onclick="continueScanning()">Scan Again</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>

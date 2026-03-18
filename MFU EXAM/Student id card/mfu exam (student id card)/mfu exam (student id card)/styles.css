@@ -1,0 +1,258 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    font-family: 'Poppins', sans-serif;
+    height: 90vh;
+    max-height: 90vh;
+    overflow: hidden;
+    background: white;
+}
+
+body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.top-label {
+    display: none;
+}
+
+.container {
+    width: 100%;
+    max-width: 480px;
+    height: 90vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.card {
+    background: white;
+    border-radius: 20px;
+    padding: 28px 24px;
+    text-align: center;
+    width: 100%;
+    box-shadow: 0 4px 30px rgba(196, 30, 42, 0.08);
+    border: 2px solid rgba(196, 30, 42, 0.1);
+}
+
+.logo {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 12px;
+}
+
+.title {
+    color: #C41E2A;
+    font-family: 'Poppins', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.subtitle {
+    color: #C41E2A;
+    opacity: 0.45;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    margin-bottom: 20px;
+}
+
+.camera-container {
+    position: relative;
+    width: 100%;
+    margin: 0 auto;
+    background: #fafafa;
+    border-radius: 14px;
+    overflow: hidden;
+    aspect-ratio: 3/4;
+    border: 2px solid rgba(196, 30, 42, 0.12);
+}
+
+#camera {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.scanning-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    pointer-events: none;
+}
+
+.scan-frame {
+    width: 75%;
+    height: 50%;
+    border: 2.5px dashed rgba(255, 255, 255, 0.9);
+    border-radius: 12px;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+.scanning-text {
+    position: absolute;
+    bottom: 20%;
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    background: #C41E2A;
+    padding: 6px 20px;
+    border-radius: 20px;
+    letter-spacing: 0.3px;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        border-color: rgba(255, 255, 255, 0.9);
+        transform: scale(1);
+    }
+    50% {
+        border-color: #C41E2A;
+        transform: scale(1.01);
+    }
+}
+
+.result-container {
+    margin-top: 20px;
+    width: 100%;
+}
+
+.result-card {
+    background: white;
+    border: 2px solid #C41E2A;
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+}
+
+.success-icon {
+    width: 52px;
+    height: 52px;
+    background: #C41E2A;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Poppins', sans-serif;
+    font-size: 28px;
+    font-weight: bold;
+    margin: 0 auto 14px;
+    animation: scaleIn 0.3s ease-out;
+}
+
+.result-card h2 {
+    color: #C41E2A;
+    font-family: 'Poppins', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.result-info {
+    background: white;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin: 14px 0;
+    border: 1px solid rgba(196, 30, 42, 0.1);
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(196, 30, 42, 0.06);
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-row .label {
+    color: #C41E2A;
+    opacity: 0.5;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 500;
+    font-size: 13px;
+}
+
+.info-row .value {
+    color: #C41E2A;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.btn-continue {
+    background: #C41E2A;
+    color: white;
+    border: none;
+    padding: 12px 40px;
+    border-radius: 25px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 8px;
+    letter-spacing: 0.3px;
+}
+
+.btn-continue:hover {
+    background: #A3141F;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(196, 30, 42, 0.25);
+}
+
+@keyframes scaleIn {
+    from {
+        transform: scale(0);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 12px;
+    }
+
+    .card {
+        padding: 20px 16px;
+        border-radius: 16px;
+    }
+
+    .title {
+        font-size: 24px;
+    }
+
+    .subtitle {
+        font-size: 12px;
+    }
+
+    .info-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+}

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Question Wizard - MFU Exam System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
+    <style>
+      @font-face {
+        font-family: 'MSS';
+        src: url('/assets/fonts/mss_100.otf') format('opentype');
+        font-weight: 100;
+      }
+      @font-face {
+        font-family: 'MSS';
+        src: url('/assets/fonts/mss_300.otf') format('opentype');
+        font-weight: 300;
+      }
+      * { font-family: 'MSS', sans-serif; }
+      h1, h2, h3, h4, h5, h6, .font-bold { font-weight: 300; }
+      input[type="checkbox"]:checked + div { background-color: #9B4030 !important; }
+    </style>
+</head>
+<body class="min-h-screen flex" style="background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);">
+    <!-- Side Navigation -->
+    <aside class="w-64 min-h-screen shadow-lg flex flex-col" style="background-color: #9B4030;">
+        <!-- Logo Section -->
+        <div class="p-6 border-b border-white border-opacity-20">
+            <div class="flex items-center gap-3">
+                <img src="/assets/images/logo.png" alt="MFU Logo" class="h-12 w-auto">
+                <div>
+                    <h1 class="text-white font-bold text-lg">MFU Exam</h1>
+                    <p class="text-white text-xs opacity-80">Question Wizard</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Progress Steps -->
+        <nav class="flex-1 px-3 py-6">
+            <div class="space-y-3">
+                <div class="px-4 py-2">
+                    <p class="text-white text-xs font-semibold opacity-60 uppercase tracking-wider mb-3">Progress</p>
+                </div>
+                
+                <div id="step1-nav" class="step-nav-item active px-4 py-3 rounded-lg bg-white bg-opacity-20">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold" style="background-color: rgba(255,255,255,0.3);">
+                            1
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-white font-medium text-sm">Select Course</p>
+                            <p class="text-white text-xs opacity-70">Choose exam course</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="step2-nav" class="step-nav-item px-4 py-3 rounded-lg">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold" style="background-color: rgba(255,255,255,0.1); color: rgba(255,255,255,0.5);">
+                            2
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-medium text-sm" style="color: rgba(255,255,255,0.75);">Settings</p>
+                            <p class="text-xs" style="color: rgba(255,255,255,0.5);">Configure exam</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="step3-nav" class="step-nav-item px-4 py-3 rounded-lg">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold" style="background-color: rgba(255,255,255,0.1); color: rgba(255,255,255,0.5);">
+                            3
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-medium text-sm" style="color: rgba(255,255,255,0.75);">Question Count</p>
+                            <p class="text-xs" style="color: rgba(255,255,255,0.5);">Set total questions</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="step4-nav" class="step-nav-item px-4 py-3 rounded-lg">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold" style="background-color: rgba(255,255,255,0.1); color: rgba(255,255,255,0.5);">
+                            4
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-medium text-sm" style="color: rgba(255,255,255,0.75);">Add Questions</p>
+                            <p class="text-xs" style="color: rgba(255,255,255,0.5);">Create questions</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="step5-nav" class="step-nav-item px-4 py-3 rounded-lg">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold" style="background-color: rgba(255,255,255,0.1); color: rgba(255,255,255,0.5);">
+                            5
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-medium text-sm" style="color: rgba(255,255,255,0.75);">Finalize</p>
+                            <p class="text-xs" style="color: rgba(255,255,255,0.5);">Review & submit</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Back Button -->
+        <div class="p-4 border-t border-white border-opacity-20">
+            <a href="lecturer-dashboard.html" class="w-full flex items-center justify-center gap-2 px-4 py-2 bg-white bg-opacity-10 text-white rounded-lg hover:bg-opacity-20 transition">
+                <i class="ti ti-arrow-left"></i>
+                <span>Back to Dashboard</span>
+            </a>
+        </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto">
+        <div class="h-full px-8 py-8">
+
+        <!-- Step 1: Course Selection -->
+        <div id="step1-content" class="step-content rounded-2xl bg-white p-8 shadow-xl max-w-4xl mx-auto">
+            <h2 class="mb-4 text-2xl font-bold text-slate-800 flex items-center gap-2">
+                <i class="ti ti-book"></i>
+                <span>Select Course</span>
+            </h2>
+            <p class="mb-6 text-slate-600">Choose the course for which you want to add questions</p>
+            
+            <div id="courses-list" class="space-y-3 mb-6">
+                <!-- Courses will be loaded here -->
+            </div>
+            
+            <div class="flex justify-end">
+                <button onclick="goToStep(2)" id="step1-next" disabled class="rounded-lg px-6 py-3 font-semibold text-white hover:opacity-90 disabled:bg-slate-300 disabled:cursor-not-allowed flex items-center gap-2" style="background-color: #9B4030;">
+                    <span>Next: Settings</span>
+                    <i class="ti ti-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 2: Exam Settings -->
+        <div id="step2-content" class="step-content hidden rounded-2xl bg-white p-8 shadow-xl max-w-4xl mx-auto">
+            <h2 class="mb-4 text-2xl font-bold text-slate-800 flex items-center gap-2">
+                <i class="ti ti-settings"></i>
+                <span>Exam Settings</span>
+            </h2>
+            <p class="mb-6 text-slate-600">Configure proctoring settings for this exam</p>
+            
+            <div class="space-y-6">
+                <!-- Cursor Boundary -->
+                <div class="flex items-center justify-between rounded-lg border border-slate-200 p-4">
+                    <div>
+                        <h3 class="font-semibold text-slate-800">Cursor Boundary Restriction</h3>
+                        <p class="text-sm text-slate-600">Prevent students from moving cursor outside exam window</p>
+                    </div>
+                    <label class="relative inline-flex cursor-pointer items-center">
+                        <input type="checkbox" id="wizard-cursor-boundary" class="peer sr-only" checked />
+                        <div class="peer h-6 w-11 rounded-full bg-slate-300 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all peer-checked:after:translate-x-full" style="--peer-checked-bg: #9B4030;"></div>
+                    </label>
+                </div>
+
+                <!-- Camera Warning Count -->
+                <div class="rounded-lg border border-slate-200 p-4">
+                    <label for="wizard-camera-warning-count" class="mb-2 block font-semibold text-slate-800">Camera Warning Count</label>
+                    <p class="mb-3 text-sm text-slate-600">Maximum warnings before auto-termination</p>
+                    <input type="number" id="wizard-camera-warning-count" min="1" max="10" value="5" class="w-32 rounded-lg border border-slate-300 px-4 py-2 focus:border-blue-500 focus:outline-none" />
+                </div>
+
+                <!-- Tab Switching Count -->
+                <div class="rounded-lg border border-slate-200 p-4">
+                    <label for="wizard-tab-switching-count" class="mb-2 block font-semibold text-slate-800">Tab Switching Limit</label>
+                    <p class="mb-3 text-sm text-slate-600">Maximum tab switches before auto-termination</p>
+                    <input type="number" id="wizard-tab-switching-count" min="1" max="10" value="3" class="w-32 rounded-lg border border-slate-300 px-4 py-2 focus:border-blue-500 focus:outline-none" />
+                </div>
+            </div>
+            
+            <div class="mt-8 flex justify-between">
+                <button onclick="goToStep(1)" class="rounded-lg border-2 border-slate-300 px-6 py-3 font-semibold text-slate-700 hover:bg-slate-50">
+                    ← Back
+                </button>
+                <button onclick="goToStep(3)" class="rounded-lg px-6 py-3 font-semibold text-white hover:opacity-90 flex items-center gap-2" style="background-color: #9B4030;">
+                    <span>Next: Question Count</span>
+                    <i class="ti ti-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 3: Question Count -->
+        <div id="step3-content" class="step-content hidden rounded-2xl bg-white p-8 shadow-xl max-w-4xl mx-auto">
+            <h2 class="mb-4 text-2xl font-bold text-slate-800 flex items-center gap-2">
+                <i class="ti ti-hash"></i>
+                <span>How Many Questions?</span>
+            </h2>
+            <p class="mb-6 text-slate-600">Specify the number of questions for this exam</p>
+            
+            <div class="mb-6">
+                <label for="question-count" class="mb-2 block font-semibold text-slate-800">Number of Questions</label>
+                <input type="number" id="question-count" min="1" max="50" value="5" class="w-full rounded-lg border border-slate-300 px-4 py-3 text-lg focus:border-blue-500 focus:outline-none" />
+            </div>
+            
+            <div class="flex justify-between">
+                <button onclick="goToStep(2)" class="rounded-lg border-2 border-slate-300 px-6 py-3 font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2">
+                    <i class="ti ti-arrow-left"></i>
+                    <span>Back</span>
+                </button>
+                <button onclick="startAddingQuestions()" class="rounded-lg px-6 py-3 font-semibold text-white hover:opacity-90 flex items-center gap-2" style="background-color: #9B4030;">
+                    <span>Start Adding Questions</span>
+                    <i class="ti ti-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 4: Add Questions -->
+        <div id="step4-content" class="step-content hidden rounded-2xl bg-white p-8 shadow-xl w-full">
+            <div class="mb-6 flex items-center justify-between">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                        <i class="ti ti-pencil"></i>
+                        <span>Add Questions</span>
+                    </h2>
+                    <p class="text-slate-600 ml-9">Question <span id="current-question-num">1</span> of <span id="total-questions">5</span></p>
+                </div>
+                <div class="text-sm text-slate-500">
+                    <span id="questions-completed">0</span> / <span id="questions-total">5</span> completed
+                </div>
+            </div>
+
+            <form id="question-form" class="space-y-6">
+                <!-- Question Type -->
+                <div>
+                    <label class="mb-2 block font-semibold text-slate-800">Question Type</label>
+                    <select id="wizard-question-type" onchange="updateWizardOptions()" class="w-full rounded-lg border border-slate-300 px-4 py-2 focus:border-blue-500 focus:outline-none">
+                        <option value="multiple_choice">Multiple Choice</option>
+                        <option value="single_choice">Single Choice</option>
+                        <option value="true_false">True/False</option>
+                    </select>
+                </div>
+
+                <!-- Question Text -->
+                <div>
+                    <label class="mb-2 block font-semibold text-slate-800">Question Text</label>
+                    <textarea id="wizard-question-text" rows="4" class="w-full rounded-lg border border-slate-300 px-4 py-2 focus:border-blue-500 focus:outline-none" required></textarea>
+                </div>
+
+                <!-- Options -->
+                <div id="wizard-options-container">
+                    <label class="mb-2 block font-semibold text-slate-800">Answer Options</label>
+                    <p class="mb-3 text-sm text-slate-600">For Multiple Choice: Check all correct answers. For Single Choice/True-False: Select one correct answer.</p>
+                    <div id="wizard-options-list" class="space-y-3"></div>
+                    <button type="button" id="wizard-add-option-btn" onclick="addWizardOption()" class="mt-3 rounded-lg border-2 border-blue-600 px-4 py-2 text-sm font-semibold text-blue-600 hover:bg-blue-50">
+                        + Add Option
+                    </button>
+                </div>
+
+                <!-- Points -->
+                <div>
+                    <label class="mb-2 block font-semibold text-slate-800">Points</label>
+                    <input type="number" id="wizard-question-points" min="1" value="1" class="w-32 rounded-lg border border-slate-300 px-4 py-2 focus:border-blue-500 focus:outline-none" />
+                </div>
+            </form>
+
+            <div class="mt-8 flex justify-between">
+                <button onclick="previousQuestion()" id="prev-question-btn" class="rounded-lg border-2 border-slate-300 px-6 py-3 font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2">
+                    <i class="ti ti-arrow-left"></i>
+                    <span>Previous Question</span>
+                </button>
+                <button onclick="saveAndNextQuestion()" id="next-question-btn" class="rounded-lg px-6 py-3 font-semibold text-white hover:opacity-90 flex items-center gap-2" style="background-color: #9B4030;">
+                    <span>Save & Next Question</span>
+                    <i class="ti ti-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 5: Finalize & Submit -->
+        <div id="step5-content" class="step-content hidden rounded-2xl bg-white p-8 shadow-xl max-w-4xl mx-auto">
+            <h2 class="mb-4 text-2xl font-bold text-slate-800 flex items-center gap-2">
+                <i class="ti ti-check"></i>
+                <span>Review & Finalize</span>
+            </h2>
+            <p class="mb-6 text-slate-600">Review your exam setup before submitting</p>
+            
+            <div class="space-y-4 mb-8">
+                <div class="rounded-lg border border-slate-200 p-4">
+                    <h3 class="font-semibold text-slate-800 mb-2">Course</h3>
+                    <p class="text-slate-600" id="review-course">-</p>
+                </div>
+                
+                <div class="rounded-lg border border-slate-200 p-4">
+                    <h3 class="font-semibold text-slate-800 mb-2">Exam Settings</h3>
+                    <div class="text-slate-600 space-y-1">
+                        <p>Cursor Boundary: <span id="review-boundary" class="font-semibold">-</span></p>
+                        <p>Camera Warnings: <span id="review-warnings" class="font-semibold">-</span></p>
+                        <p>Tab Switch Limit: <span id="review-tabs" class="font-semibold">-</span></p>
+                    </div>
+                </div>
+                
+                <div class="rounded-lg border border-slate-200 p-4">
+                    <h3 class="font-semibold text-slate-800 mb-2">Questions</h3>
+                    <div id="review-questions" class="space-y-2"></div>
+                </div>
+            </div>
+            
+            <div class="flex justify-between">
+                <button onclick="goToStep(4)" class="rounded-lg border-2 border-slate-300 px-6 py-3 font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2">
+                    <i class="ti ti-arrow-left"></i>
+                    <span>Back to Questions</span>
+                </button>
+                <button onclick="submitAllQuestions()" class="rounded-lg px-8 py-3 font-semibold text-white shadow-lg hover:opacity-90 flex items-center gap-2" style="background-color: #10b981;">
+                    <i class="ti ti-device-floppy"></i>
+                    <span>Submit All to Database</span>
+                </button>
+            </div>
+            </div>
+        </div>
+        </div>
+    </main>
+
+    <script src="question-wizard.js"></script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login - MFU Exam System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <style>
+        @font-face {
+            font-family: 'MSS';
+            src: url('/assets/fonts/mss_100.otf') format('opentype');
+            font-weight: 100;
+        }
+        @font-face {
+            font-family: 'MSS';
+            src: url('/assets/fonts/mss_300.otf') format('opentype');
+            font-weight: 300;
+        }
+        * { font-family: 'MSS', sans-serif; }
+        h1, h2, h3, h4, h5, h6, .font-bold { font-weight: 300; }
+        #google-signin-button .g_id_signin div,
+        #google-signin-button .g_id_signin span {
+            font-family: 'MSS', sans-serif !important;
+        }
+    </style>
+</head>
+<body style="background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%); height: 100vh; display: flex; align-items: center; justify-content: center; padding: 10px;" data-google-client-id="966574750152-k2as2ttffighmmtk7k47f63bh77o73s0.apps.googleusercontent.com">
+    <div class="w-full max-w-2xl">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 max-h-full overflow-y-auto">
+            <!-- Logo and Title -->
+            <div class="text-center mb-8">
+                <img src="/assets/images/dce.png" alt="MFU Logo" class="mx-auto h-20 w-auto mb-4">
+                <h1 class="text-3xl font-bold mb-2" style="color: #9B4030;">Student Login</h1>
+                <p class="text-slate-600">DCE Online Exam System</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="space-y-6">
+                <div class="space-y-3">
+                    <div id="google-signin-button" class="flex justify-center"></div>
+                    <button
+                        type="button"
+                        id="clear-google-selection"
+                        class="hidden w-full rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
+                        style="--tw-ring-color: rgba(155, 64, 48, 0.3);"
+                    >
+                        Use a different MFU account
+                    </button>
+                    <p class="text-xs text-slate-500 text-center">Sign in with your MFU Google account to auto-fill your name and student ID.</p>
+                </div>
+
+                <div>
+                    <label for="student-id" class="block text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2">
+                        <i class="ti ti-mail"></i>
+                        <span>Student Email</span>
+                    </label>
+                    <div class="flex items-center">
+                        <div class="relative flex-1">
+                            <input 
+                                type="text" 
+                                id="student-id" 
+                                name="studentId" 
+                                required
+                                placeholder="6631502028"
+                                pattern="[0-9]+"
+                                class="w-full px-4 py-3 pr-12 rounded-l-lg border border-r-0 border-slate-300 focus:outline-none focus:ring-2 focus:z-10"
+                                style="border-color: #9B4030; --tw-ring-color: rgba(155, 64, 48, 0.3);"
+                            />
+                            <span id="email-status-indicator" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-400" aria-hidden="true">
+                                <i class="ti ti-mail"></i>
+                            </span>
+                        </div>
+                        <span class="px-4 py-3 rounded-r-lg border border-l-0 border-slate-300 bg-slate-100 text-slate-600 whitespace-nowrap" style="border-color: #9B4030;">@lamduan.mfu.ac.th</span>
+                    </div>
+                    <input type="hidden" id="email" name="email" required />
+                </div>
+
+                <input type="hidden" id="first-name" name="firstName" required />
+                <input type="hidden" id="last-name" name="lastName" required />
+
+                <div class="rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                    <div class="flex items-center gap-2 font-semibold" style="color: #9B4030;">
+                        <i class="ti ti-id-badge"></i>
+                        <span>Name on record:</span>
+                    </div>
+                    <p id="display-name-value" class="mt-1 text-base font-semibold text-slate-700">—</p>
+                </div>
+
+                <button 
+                    type="submit" 
+                    id="login-submit-btn"
+                    disabled
+                    class="w-full py-3 rounded-lg text-white font-semibold shadow-lg transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed hover:opacity-90"
+                    style="background-color: #9B4030;"
+                >
+                    <i class="ti ti-login"></i>
+                    <span>Login</span>
+                </button>
+            </form>
+
+            <!-- Info Box -->
+            <div class="mt-6 p-4 bg-slate-50 rounded-lg">
+                <p class="text-sm text-slate-600 flex items-start gap-2">
+                    <i class="ti ti-info-circle mt-0.5" style="color: #9B4030;"></i>
+                    <span>After login, you'll be asked to scan your student ID card, then enter the course code provided by your lecturer to access the exam.</span>
+                </p>
+        </div>
+    </div>
+
+    <script src="student-login.js"></script>
+</body>
+</html>
